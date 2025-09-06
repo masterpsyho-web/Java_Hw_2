@@ -30,7 +30,6 @@ public class UserService {
             userDao.save(user);
         } else  {
             System.out.println("Объект неизвестен");
-            throw new RuntimeException();
         }
     }
 
@@ -41,6 +40,8 @@ public class UserService {
             System.out.println("Объект неизвестен либо не найден объект с таким Id");
         }
     }
+
+
 
     public void deleteUser(User user) {
         if (user != null && userIsExist(user.getId())) {
