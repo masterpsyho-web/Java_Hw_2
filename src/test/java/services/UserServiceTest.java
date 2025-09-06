@@ -8,8 +8,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doReturn;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -24,20 +25,20 @@ class UserServiceTest {
 
     @Test
     void saveUserValidTest() {
-        User user = new User("DemoUser", 666, "xxx@yy.zz");
-        userService.saveUser(user);
-        verify(userDao).save(user);
+        User demoUser = getDemoUser();
+        userService.saveUser(demoUser);
+        verify(userDao).save(demoUser);
     }
 
     @Test
     void saveUserNullTest() {
-        User user = null;
         userService.saveUser(null);
-        verify(userDao).save(user);
+        verifyNoMoreInteractions(userDao);
     }
 
     @Test
-    void updateUser() {
+    void updateUserTest() {
+
     }
 
     @Test
@@ -46,5 +47,9 @@ class UserServiceTest {
 
     @Test
     void getAllUsers() {
+    }
+
+    private User getDemoUser() {
+        return new User("DemoUser", 666, "xxx@yy.zz");
     }
 }

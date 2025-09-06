@@ -30,6 +30,7 @@ public class UserService {
             userDao.save(user);
         } else  {
             System.out.println("Объект неизвестен");
+            throw new RuntimeException();
         }
     }
 
