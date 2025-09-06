@@ -107,9 +107,9 @@ public class MainMenuManager {
         System.out.println("Введите имя:");
         String name = scanner.nextLine();
 
-        System.out.println("Введите возраст:");
         int age;
         do {
+            System.out.println("Введите возраст:");
             age = getIntInput();
         } while (age < 0);
 
