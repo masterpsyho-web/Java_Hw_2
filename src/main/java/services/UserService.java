@@ -41,8 +41,6 @@ public class UserService {
         }
     }
 
-
-
     public void deleteUser(User user) {
         if (user != null && userIsExist(user.getId())) {
             userDao.delete(user);
