@@ -6,7 +6,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import utils.HibernateSessionFactoryUtil;
 
-import javax.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.CriteriaQuery;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,7 +39,7 @@ public class UserDao implements Dao<User, Long> {
     @Override
     public Optional<User> findById(Long id) {
         try(Session session = sessionFactory.openSession()) {
-            return Optional.ofNullable(session.get(User.class, id));
+            return Optional.ofNullable(session.find(User.class, id));
         } catch (Exception e) {
             System.err.println("Ошибка при поиске объекта по Id: " + e.getMessage());
         }
