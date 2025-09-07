@@ -13,10 +13,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @TestInstance(Lifecycle.PER_CLASS)
 class UserDaoTest {
@@ -52,7 +49,7 @@ class UserDaoTest {
     }
 
     @Test
-    void findAll() {
+    void saveAndFindByIdTest_Valid() {
         User user = new User(DEMO_NAME, DEMO_AGE, DEMO_EMAIL);
 
         userDao.save(user);
@@ -68,6 +65,17 @@ class UserDaoTest {
                 ChronoUnit.SECONDS
                         .between(user.getCreationTime(), opUser.get().getCreationTime()) <= t.getSeconds()
         );
+    }
+
+    @Test
+    void saveTest_Invalid() {
+        Exception e = assertThrows(Exception.class, () -> userDao.save(null));
+        assertTrue(e.getMessage().contains("org.hibernate.resource.jdbc.internal.LogicalConnectionManage"));
+    }
+
+    @Test
+    void findByIdTest_Invalid() {
+
     }
 }
 
