@@ -4,12 +4,10 @@ import models.User;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.*;
-import dao.TestHibernateSFU;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
@@ -59,23 +57,81 @@ class UserDaoTest {
         assertEquals(DEMO_NAME, opUser.get().getName());
         assertEquals(DEMO_EMAIL, opUser.get().getEmail());
         assertEquals(DEMO_AGE, opUser.get().getAge());
-
-        Duration t = Duration.ofSeconds(1);
-        assertTrue(
-                ChronoUnit.SECONDS
-                        .between(user.getCreationTime(), opUser.get().getCreationTime()) <= t.getSeconds()
-        );
+        assertTrue(isTimeMatch(user, opUser));
     }
 
     @Test
     void saveTest_Invalid() {
         Exception e = assertThrows(Exception.class, () -> userDao.save(null));
-        assertTrue(e.getMessage().contains("org.hibernate.resource.jdbc.internal.LogicalConnectionManage"));
+        assertTrue(e.getMessage().contains(" is closed"));
     }
 
     @Test
     void findByIdTest_Invalid() {
+        assertTrue(userDao.findById(null).isEmpty());
+    }
 
+    @Test
+    void findAllTest_Valid() {
+        for (int i = 0; i < 10; i++)
+            userDao.save(new User("Demo_" + i, i, i + "@" + i + ".xx"));
+
+        assertEquals(10, userDao.findAll().size());
+    }
+
+    @Test
+    void findAllTest_Invalid() {
+        assertTrue(userDao.findAll().isEmpty());
+    }
+
+    @Test
+    void updateTest_Valid() {
+        User user = new User(DEMO_NAME, DEMO_AGE, DEMO_EMAIL);
+
+        userDao.save(user);
+        user.setEmail(OTHER_EMAIL);
+        user.setAge(OTHER_AGE);
+        user.setName(OTHER_NAME);
+
+        userDao.update(user);
+        Optional<User> opUser = userDao.findById(user.getId());
+
+        assertTrue(opUser.isPresent());
+        assertEquals(OTHER_NAME, opUser.get().getName());
+        assertEquals(OTHER_EMAIL, opUser.get().getEmail());
+        assertEquals(OTHER_AGE, opUser.get().getAge());
+        assertTrue(isTimeMatch(user, opUser));
+    }
+
+    @Test
+    void updateTest_Invalid() {
+        Exception e = assertThrows(Exception.class, () -> userDao.update(null));
+        assertTrue(e.getMessage().contains(" is closed"));
+    }
+
+    @Test
+    void deleteTest_Valid() {
+        User user = new User(DEMO_NAME, DEMO_AGE, DEMO_EMAIL);
+        userDao.save(user);
+        userDao.delete(user);
+        Optional<User> opUser = userDao.findById(user.getId());
+
+        assertTrue(opUser.isEmpty());
+    }
+
+    @Test
+    void deleteTest_Invalid() {
+        Exception e = assertThrows(Exception.class, () -> userDao.delete(null));
+        assertTrue(e.getMessage().contains(" is closed"));
+    }
+
+    private boolean isTimeMatch(User user1, Optional<User> user2) {
+        Duration t = Duration.ofSeconds(1);
+        return user2.filter(
+                        user -> ChronoUnit.SECONDS.between(
+                                user1.getCreationTime(), user.getCreationTime()
+                        ) <= t.getSeconds())
+                .isPresent();
     }
 }
 
